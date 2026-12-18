@@ -1,79 +1,71 @@
---Afficher toutes les livraisons
-SELECT *FROM deliveries;
+USE delivery_service;
 
---Afficher les livraisons en attente
-SELECT *FROM deliveries WHERE status ='pending';
+-- RECHERCHE
 
+-- 1. Afficher toutes les livraisons
+SELECT * FROM deliveries;
 
---Afficher les livraisons effectuées
-SELECT *FROM deliveries WHERE status ='delivered';
+-- FILTRAGE ET TRI
 
---Livraisons dont le montant dépasse 500DH
+-- 2. Afficher les livraisons en attente
+SELECT * FROM deliveries WHERE status = 'pending';
 
+-- 3. Afficher les livraisons effectuées
+SELECT * FROM deliveries WHERE status = 'delivered';
+
+-- 4. Livraisons dont le montant dépasse 500 DH
 SELECT * FROM deliveries WHERE amount > 500;
 
---Livraisons effectuées entre deux dates
+-- 5. Livraisons effectuées entre deux dates
+SELECT * FROM deliveries
+WHERE status = 'delivered'
+  AND delivery_date BETWEEN '2026-08-05' AND '2026-09-03';
 
- SELECT * FROM deliveries WHERE status = 'delivered' AND delivery_date BETWEEN '2026-08-05' AND '2026-09-03';
-
---Livraisons d'un livreur précis
-
+-- 6. Livraisons d'un livreur précis
 SELECT * FROM deliveries WHERE courier_id = 6;
 
---Description contenant un mot précis
+-- 7. Description contenant un mot précis
+SELECT * FROM deliveries WHERE description LIKE '%medicaments%';
 
-SELECT * FROM deliveries  WHERE description LIKE 'medicaments';
-
---Livraisons triées par date ou par montant
-
+-- 8. Livraisons triées par date ou par montant (croissant et décroissant)
+SELECT * FROM deliveries ORDER BY delivery_date ASC;
+SELECT * FROM deliveries ORDER BY delivery_date DESC;
+SELECT * FROM deliveries ORDER BY amount ASC;
 SELECT * FROM deliveries ORDER BY amount DESC;
 
-
---Les 5 livraisons aux montants les plus élevés
-
+-- 9. Les 5 livraisons aux montants les plus élevés
 SELECT * FROM deliveries ORDER BY amount DESC LIMIT 5;
 
+-- 10. Les 10 dernières livraisons enregistrées (ordre d'insertion)
+SELECT * FROM deliveries ORDER BY id DESC LIMIT 10;
 
---Les 10 dernières livraisons enregistrées
+-- STATISTIQUES ET CALCULS
 
-SELECT * FROM deliveries ORDER BY id DESC Limit 10;
+-- 1. Montant total des livraisons
+SELECT SUM(amount) AS total_amount FROM deliveries;
 
---Montant total des livraisons
+-- 2. Montant total des livraisons effectuées
+SELECT SUM(amount) AS total_delivered FROM deliveries WHERE status = 'delivered';
 
-SELECT SUM(amount) FROM deliveries;
+-- 3. Montant total des livraisons en attente
+SELECT SUM(amount) AS total_pending FROM deliveries WHERE status = 'pending';
 
---Montant total des livraisons effectuées
+-- 4. Nombre total de livraisons
+SELECT COUNT(*) AS total_deliveries FROM deliveries;
 
-SELECT SUM(amount) FROM deliveries WHERE  status = 'delivered';
-
-
---Montant total des livraisons en attente
-
-SELECT SUM(amount) FROM deliveries WHERE  status = 'pending';
-
-
---Nombre total de livraisons
-
-SELECT COUNT(*) FROM deliveries;
-
-
---Montant moyen des livraisons
-
+-- 5. Montant moyen des livraisons
 SELECT AVG(amount) FROM deliveries;
 
-
---La livraison au montant le plus élevé
-
+-- 6. La livraison au montant le plus élevé
 SELECT * FROM deliveries WHERE amount = (SELECT MAX(amount) FROM deliveries);
 
---La livraison au montant le moins élevé
-
+-- 7. La livraison au montant le moins élevé
 SELECT * FROM deliveries WHERE amount = (SELECT MIN(amount) FROM deliveries);
 
---Montant total des livraisons effectuées pendant un mois précis
+-- Montant total des livraisons effectuées pendant un mois précis
 
 SELECT SUM(amount) FROM deliveries WHERE status = 'delivered' AND delivery_date BETWEEN '2026-08-01' AND '2026-08-31';
 
---Nombre de livraisons effectuées pendant un mois précis
+-- Nombre de livraisons effectuées pendant un mois précis
 
 SELECT COUNT(*) FROM deliveries WHERE status = 'delivered' AND delivery_date BETWEEN '2026-08-01' AND '2026-08-31';
